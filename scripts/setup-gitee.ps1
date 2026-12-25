@@ -79,7 +79,7 @@ if ($Interactive) {
         $answer = Read-Host ' 仓库名（回车用 military-theory-final）'
         $cfg.repo = if ($answer) { $answer.Trim() } else { 'military-theory-final' }
     }
-    $vis = Read-Host ' 仓库是否私有？（回车=私有 Y / 输入 n = 公开）'
+    $vis = Read-Host ' 仓库是否私有？（回车=私有 / 输入 n=公开；仓库已存在时此项无效）'
     $cfg.private = -not ($vis -match '^\s*[nN]')
 
     if ($SkipMembers) {
@@ -217,6 +217,21 @@ function Get-ApiError {
     return "HTTP $($Result.Status): $text"
 }
 
+# 执行 git 命令。
+# 关键点：git 会把 "remote: ..." 之类的进度信息写到 stderr，PowerShell 5.1 在
+# $ErrorActionPreference='Stop' 下会把这类 stderr 当成 NativeCommandError 抛异常，
+# 导致推送其实成功了、脚本却中断在推送这一步（保护分支/代码审查就再也不会设置）。
+# 所以统一交给 cmd 合并 stdout+stderr，再一次性取回，避免误判。
+function Invoke-Git {
+    param([Parameter(Mandatory)][string[]]$Arguments)
+    $commandLine = 'git ' + ($Arguments -join ' ')
+    $output = cmd /c "$commandLine 2>&1"
+    [pscustomobject]@{
+        Code   = $LASTEXITCODE
+        Output = @($output | ForEach-Object { [string]$_ })
+    }
+}
+
 # ================================================================ 1. 校验令牌
 Write-Step '1/6 校验 Gitee 私人令牌'
 $who = Invoke-Gitee -Method GET -Path '/user'
@@ -337,19 +352,18 @@ elseif (-not (Test-Path (Join-Path $RepoRoot '.git'))) {
 else {
     Push-Location $RepoRoot
     try {
-        git config --local core.quotepath false 2>$null
-        $remotes = @(git remote 2>$null)
+        Invoke-Git @('config', '--local', 'core.quotepath', 'false') | Out-Null
+        $remotes = (Invoke-Git @('remote')).Output
         if ($remotes -contains 'origin') {
-            git remote set-url origin $cloneUrl
+            Invoke-Git @('remote', 'set-url', 'origin', $cloneUrl) | Out-Null
             Write-Ok "origin 已更新为 $cloneUrl"
         }
         else {
-            git remote add origin $cloneUrl
+            Invoke-Git @('remote', 'add', 'origin', $cloneUrl) | Out-Null
             Write-Ok "origin 已添加：$cloneUrl"
         }
 
-        git rev-parse --verify HEAD *> $null
-        $hasHead = ($LASTEXITCODE -eq 0)
+        $hasHead = ((Invoke-Git @('rev-parse', '--verify', 'HEAD')).Code -eq 0)
 
         if (-not $hasHead) {
             Write-Err '本地还没有任何提交，先执行：git add . ; git commit -m "init"'
@@ -360,14 +374,14 @@ else {
             $state.Push = 'dry-run'
         }
         else {
-            $out = git push -u origin HEAD 2>&1
-            if ($LASTEXITCODE -eq 0) {
-                Write-Ok "推送成功，远端 $defaultBranch 分支已建立"
+            $result = Invoke-Git @('push', '-u', 'origin', 'HEAD')
+            if ($result.Code -eq 0) {
+                Write-Ok "推送成功，远端 $defaultBranch 分支已就绪"
                 $state.Push = 'ok'
             }
             else {
-                Write-Err "推送失败（退出码 $LASTEXITCODE）"
-                $out | Where-Object { $_ -match 'error|fatal|denied|authentication|hint|remote' } | ForEach-Object { Write-Host "         $_" -ForegroundColor DarkGray }
+                Write-Err "推送失败（退出码 $($result.Code)）"
+                $result.Output | Where-Object { $_ -match 'error|fatal|denied|authentication|hint|rejected|remote:' } | ForEach-Object { Write-Host "         $_" -ForegroundColor DarkGray }
                 Write-Warn '  手动执行：git push -u origin HEAD（首次会弹窗要求登录 Gitee 账号）；也可直接手动推送后重跑脚本'
                 $state.Push = 'failed'
             }

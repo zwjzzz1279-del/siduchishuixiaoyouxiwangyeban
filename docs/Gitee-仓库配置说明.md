@@ -147,15 +147,29 @@ $t = [IO.File]::ReadAllText($p, [Text.Encoding]::UTF8)
 这是**预期行为**：受保护的 `master` 只有管理员能推。让成员推自己的 `feat/xxx` 分支，然后在网页发起 Pull Request。
 如果连自己的分支都推不上去，说明成员权限还是 `pull`，改成 `push` 即可。
 
-### 6. 仓库地址里的 `Jarsin3591/military-theory-final` 是什么
+### 6. 仓库地址是怎么来的
 
-这两个值只是**占位默认值**，不是你 Gitee 账号的真实信息，运行时会被覆盖：
+仓库网址 = `https://gitee.com/<owner>/<repo>`，两个值都在 `gitee.config.json` 里：
 
-- `owner`（仓库归属账号）：**留空**时脚本用令牌所属账号自动填充，你不用填。
-- `repo`（仓库名）：随便改，它决定仓库网址 `https://gitee.com/<你的Gitee用户名>/<repo>`。
+- `owner`：你的 Gitee **空间地址**（不是显示名）。本仓库是 `zhuwj1221`，显示名是 `Zwj`，两者不同，仓库路径只用前者。
+- `repo`：仓库名。本仓库是已有的 `siduchishuixiaoyouxiwangyeban`。
 
-`gitee.config.json` 里 `owner` 现在是空的，跑一次就用真实账号；`repo` 不喜欢可以改成
-`junshi-lilun-qimo`、`military-theory` 之类。仓库创建后网址就定了（之后可在仓库设置里改名，Gitee 会自动重定向旧地址）。
+注意别和显示名搞混：`gitee.com/Zwj` 是另一个人（`allen (zwj)`），`gitee.com/zhuwj1221` 才是你。
+`owner` 留空时脚本会用令牌所属账号自动填充，不会填错。
+
+### 7. 推送时出现 `git : remote: Powered by GITEE.COM` 红字、脚本就中断了
+
+这是 Windows PowerShell 的老问题：`git push` 的进度信息走 **stderr**，在
+`$ErrorActionPreference='Stop'` 下会被当成 `NativeCommandError` 抛出，脚本当场中断——
+**此时推送往往已经成功**，只是后面的「保护分支」和「代码审查」没来得及设置。
+
+脚本已改为通过 `cmd /c` 合并输出，不再误判。若你手动遇到过，先确认推送结果，再重跑脚本补齐：
+
+```powershell
+git ls-remote https://gitee.com/zhuwj1221/siduchishuixiaoyouxiwangyeban.git
+```
+
+有 `refs/heads/master` 就说明代码已经在远端，直接重跑脚本即可（幂等）。
 
 ## 五、API 参考（脚本用到的接口）
 
