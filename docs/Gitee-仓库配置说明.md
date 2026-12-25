@@ -103,7 +103,40 @@ powershell -ExecutionPolicy Bypass -File .\scripts\setup-gitee.ps1 -Interactive
 
 ---
 
-## 四、API 参考（脚本用到的接口）
+## 四、常见问题
+
+### 1. 加成员报错 / 提示用户名不存在
+
+- 用户名必须是 Gitee **个人空间地址**（`https://gitee.com/` 后面那段），不是昵称、不是邮箱、不是手机号。
+- 让成员自己打开 `https://gitee.com/profile`，地址栏里 `gitee.com/` 后面的就是。
+- 报「超出成员数上限」= 私有仓库受账号套餐限制，把仓库改成公开（设置 → 基本信息 → 开源）后重跑脚本。
+
+### 2. `-Interactive` 卡住不动
+
+必须在**真实的 PowerShell 窗口**里运行（开始菜单 → Windows PowerShell），不能通过管道、重定向或后台方式喂输入。
+如果习惯先填配置，就改用：编辑 `gitee.config.json` → `powershell -ExecutionPolicy Bypass -File .\scripts\setup-gitee.ps1`。
+
+### 3. 脚本报 `Unexpected token`，中文全变乱码
+
+`.ps1` 被存成了「UTF-8 无 BOM」，Windows PowerShell 5.1 会按 GBK 解析。修复（粘到 PowerShell 里执行一次）：
+
+```powershell
+$p = '.\scripts\setup-gitee.ps1'
+$t = [IO.File]::ReadAllText($p, [Text.Encoding]::UTF8)
+[IO.File]::WriteAllText($p, $t, (New-Object Text.UTF8Encoding($true)))
+```
+
+### 4. 推送时要求登录 / 推送失败
+
+在弹窗里用 Gitee 账号登录即可；或在 Gitee「设置 → 私人令牌」勾选 `projects` 后，用
+`git remote set-url origin https://oauth2:令牌@gitee.com/<用户名>/<仓库名>.git` 临时推送（推完记得改回不带令牌的地址）。
+
+### 5. 成员说「推不上去」
+
+这是**预期行为**：受保护的 `master` 只有管理员能推。让成员推自己的 `feat/xxx` 分支，然后在网页发起 Pull Request。
+如果连自己的分支都推不上去，说明成员权限还是 `pull`，改成 `push` 即可。
+
+## 五、API 参考（脚本用到的接口）
 
 | 用途 | 方法与路径 |
 | --- | --- |

@@ -100,6 +100,13 @@ if ($Interactive) {
         $filled += [pscustomobject]@{ username = $value.Trim(); permission = 'push'; name = "成员$($i + 1)" }
     }
     $cfg.members = $filled
+
+    # 回写到 gitee.config.json，下次直接重跑即可（该文件已被 .gitignore 忽略）
+    try {
+        $cfg | ConvertTo-Json -Depth 6 | Set-Content -Path $ConfigPath -Encoding UTF8
+        Write-Ok "填写结果已保存到 $ConfigPath"
+    }
+    catch { Write-Warn "无法写回配置：$($_.Exception.Message)" }
 }
 
 if ([string]::IsNullOrWhiteSpace($cfg.repo)) { throw '配置文件里 repo（仓库名）不能为空' }
