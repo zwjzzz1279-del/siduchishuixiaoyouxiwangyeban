@@ -226,10 +226,15 @@ if (-not $DryRun) {
     }
 }
 
-$owner = if ($cfg.owner) { $cfg.owner } elseif ($who.Data) { $who.Data.login } else { '<令牌所属账号>' }
+$login = if ($who.Data) { $who.Data.login } else { $null }
+$owner = if ($cfg.owner) { $cfg.owner } elseif ($login) { $login } else { '<令牌所属账号>' }
+if ($login -and $cfg.owner -and ($cfg.owner -ne $login)) {
+    Write-Warn "配置里的 owner=$($cfg.owner) 与令牌账号 $login 不一致，已自动改用 $login"
+    $owner = $login
+}
 $repo  = $cfg.repo
 $full  = "$owner/$repo"
-Write-Ok "登录用户：$(if ($who.Data) { $who.Data.login } else { '(dry-run)' })"
+Write-Ok "登录用户：$(if ($login) { $login } else { '(dry-run)' })"
 Write-Ok "目标仓库：$full"
 
 # ================================================================ 2. 创建仓库
