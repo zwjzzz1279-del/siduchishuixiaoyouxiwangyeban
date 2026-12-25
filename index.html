@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>四渡赤水 · 1935 军事推演</title>
+<meta name="description" content="军事理论课程实践作业：以 1935 年中央红军四渡赤水为背景的回合制军事推演小游戏（纯 HTML/CSS/JS，零依赖）" />
+<link rel="stylesheet" href="styles/main.css" />
+<link rel="stylesheet" href="styles/game.css" />
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">★</span>
+      <h1>四渡赤水</h1>
+      <span class="brand-sub">1935 · 军事推演</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-ghost" id="btn-help" type="button">玩法说明</button>
+      <button class="btn btn-ghost" id="btn-restart" type="button">重新开始</button>
+    </div>
+  </header>
+
+  <main class="stage">
+
+    <section class="map-panel">
+      <div class="map-head">
+        <h2>川黔滇边 · 赤水河流域</h2>
+        <span class="turn-badge" id="turn-badge">第 1 / 24 回合</span>
+      </div>
+
+      <div class="map-canvas">
+        <svg id="map" viewBox="0 0 760 520" preserveAspectRatio="xMidYMid meet"
+             role="img" aria-label="四渡赤水行军地图">
+          <defs>
+            <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="3" result="b" />
+              <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+            </filter>
+          </defs>
+          <g id="layer-river"></g>
+          <g id="layer-edge"></g>
+          <g id="layer-node"></g>
+          <g id="layer-unit"></g>
+        </svg>
+      </div>
+
+      <div class="map-legend">
+        <span class="lg lg-red">红军</span>
+        <span class="lg lg-blue">国民党军</span>
+        <span class="lg lg-ford">渡口</span>
+        <span class="lg lg-move">可移动</span>
+        <span class="hint" id="map-hint">点击高亮地点行军</span>
+      </div>
+    </section>
+
+    <aside class="side-panel">
+
+      <div class="card">
+        <h3>红军状态</h3>
+        <div class="stat-row">
+          <span class="stat-label">兵力</span>
+          <span class="stat-value" id="stat-troops">30000</span>
+        </div>
+        <div class="bar"><i id="bar-troops"></i></div>
+
+        <div class="stat-row">
+          <span class="stat-label">士气</span>
+          <span class="stat-value" id="stat-morale">70</span>
+        </div>
+        <div class="bar bar-morale"><i id="bar-morale"></i></div>
+
+        <div class="stat-row">
+          <span class="stat-label">补给</span>
+          <span class="stat-value" id="stat-supply">100</span>
+        </div>
+        <div class="bar bar-supply"><i id="bar-supply"></i></div>
+      </div>
+
+      <div class="card">
+        <h3>四渡赤水</h3>
+        <ol class="crossing-list" id="crossing-list">
+          <li data-step="1"><b>一渡</b><span>待完成</span></li>
+          <li data-step="2"><b>二渡</b><span>待完成</span></li>
+          <li data-step="3"><b>三渡</b><span>待完成</span></li>
+          <li data-step="4"><b>四渡</b><span>待完成</span></li>
+        </ol>
+        <p class="crossing-goal" id="crossing-goal">目标：完成四渡后，抵达皎平渡北渡金沙江</p>
+      </div>
+
+      <div class="card card-log">
+        <h3>行军日志</h3>
+        <ul class="log" id="log"></ul>
+      </div>
+
+    </aside>
+
+  </main>
+
+  <footer class="footer">
+    <span>军事理论课程实践作业 · 小组协作项目</span>
+    <span id="footer-version">v0.1.0</span>
+  </footer>
+
+</div>
+
+<!-- 弹层：玩法 / 结算 -->
+<div class="overlay" id="overlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true">
+    <h2 id="modal-title">玩法说明</h2>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" id="modal-close" type="button">知道了</button>
+    </div>
+  </div>
+</div>
+
+<!-- 脚本加载顺序：数据 → 核心 → 界面 → 启动。不要改成 ES module，要求双击直接可玩 -->
+<script src="src/data/map.data.js"></script>
+<script src="src/data/events.data.js"></script>
+<script src="src/core/util.js"></script>
+<script src="src/core/state.js"></script>
+<script src="src/core/mapgraph.js"></script>
+<script src="src/core/battle.js"></script>
+<script src="src/core/events.js"></script>
+<script src="src/core/game.js"></script>
+<script src="src/ui/render.js"></script>
+<script src="src/ui/audio.js"></script>
+<script src="src/main.js"></script>
+
+</body>
+</html>

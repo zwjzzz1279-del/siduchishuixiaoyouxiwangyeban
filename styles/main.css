@@ -1,0 +1,230 @@
+/* ===========================================================
+   main.css —— 设计变量、重置、页面骨架、通用按钮
+   负责人：组长
+   约定：只放"骨架级"样式；地图/面板等具体视觉在 game.css
+   =========================================================== */
+
+:root {
+  /* 配色：旧地图纸 + 红黑军旅 */
+  --paper:      #e8dcc8;
+  --paper-dark: #d8c8ae;
+  --ink:        #2f261e;
+  --ink-soft:   #6b5d4d;
+  --bg:         #17130f;
+  --bg-panel:   #221b15;
+  --red:        #b0342a;
+  --red-light:  #d4574a;
+  --blue:       #2f5f8a;
+  --blue-light: #4a86b8;
+  --gold:       #c9a227;
+  --line:       #3a2f26;
+
+  --radius: 10px;
+  --shadow: 0 6px 24px rgba(0, 0, 0, .45);
+  --font: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  --font-title: "Noto Serif SC", "Source Han Serif SC", "SimSun", serif;
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  font-family: var(--font);
+  color: var(--paper);
+  background:
+    radial-gradient(circle at 20% 0%, #2a2118 0%, transparent 55%),
+    radial-gradient(circle at 85% 100%, #241a14 0%, transparent 50%),
+    var(--bg);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-title);
+  margin: 0;
+  font-weight: 600;
+  letter-spacing: .04em;
+}
+
+/* ---------- 页面骨架 ---------- */
+
+.app {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 16px 20px 12px;
+  gap: 14px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 6px 4px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.brand-mark {
+  color: var(--red-light);
+  font-size: 20px;
+  transform: translateY(-1px);
+}
+
+.brand h1 {
+  font-size: 26px;
+  color: var(--paper);
+}
+
+.brand-sub {
+  font-size: 12px;
+  color: var(--ink-soft);
+  letter-spacing: .18em;
+}
+
+.topbar-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.stage {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 16px;
+  min-height: 0;
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #6a5c4c;
+  padding: 6px 4px 0;
+  border-top: 1px solid var(--line);
+}
+
+/* ---------- 按钮 ---------- */
+
+.btn {
+  font-family: inherit;
+  font-size: 13px;
+  padding: 7px 14px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background .15s, color .15s, border-color .15s, transform .06s;
+  background: transparent;
+}
+
+.btn:active { transform: translateY(1px); }
+
+.btn-ghost {
+  color: var(--paper-dark);
+  border-color: #4a3d31;
+  background: rgba(255, 255, 255, .03);
+}
+
+.btn-ghost:hover {
+  color: var(--paper);
+  border-color: var(--gold);
+  background: rgba(201, 162, 39, .1);
+}
+
+.btn-primary {
+  background: var(--red);
+  color: #f7efe2;
+  border-color: #8d2a22;
+  font-weight: 600;
+}
+
+.btn-primary:hover { background: var(--red-light); }
+
+.btn:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+/* ---------- 弹层 ---------- */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 8, 6, .78);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  z-index: 50;
+  animation: fade .18s ease-out;
+}
+
+.overlay[hidden] { display: none; }
+
+.modal {
+  width: min(560px, 100%);
+  max-height: 82vh;
+  overflow: auto;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 26px 28px;
+  border-top: 4px solid var(--red);
+}
+
+.modal h2 {
+  font-size: 22px;
+  margin-bottom: 14px;
+}
+
+.modal-body {
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.modal-body p { margin: 0 0 10px; }
+.modal-body ul { margin: 0 0 12px; padding-left: 20px; }
+.modal-body code {
+  background: rgba(0, 0, 0, .08);
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 13px;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 18px;
+}
+
+@keyframes fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ---------- 响应式 ---------- */
+
+@media (max-width: 980px) {
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .side-panel {
+    max-height: none;
+  }
+  .brand h1 { font-size: 21px; }
+}

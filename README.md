@@ -1,94 +1,121 @@
-# 军事理论期末作业 · 小组协作仓库
+# 四渡赤水 · 1935 军事推演
 
-6 人小组的期末作业协作仓库。**主分支（`master`）受保护：任何人（包括成员）都不能直接推送代码，所有改动必须通过 Pull Request 申请，经管理员评审通过后合并。**
+> 军事理论课程实践作业 —— 以 1935 年中央红军四渡赤水为背景的**回合制军事推演小游戏**
+> 纯 HTML / CSS / JavaScript，**零依赖、零构建**，双击 `index.html` 即可游玩。
 
 ---
 
-## 一、协作规则（一句话版）
+## 一、这是什么
 
-> 想要往仓库里加代码 → 推送到自己的分支 → 在 Gitee 发起 Pull Request → 管理员评审并把请求合并。
+1935 年 1 月至 3 月，中央红军在川黔滇边四次渡过赤水河，在数十万国民党军的围追堵截中来回穿插，最终南渡乌江、佯攻贵阳、西进云南，从皎平渡北渡金沙江，彻底摆脱追兵。这是长征中公认最精彩的一次机动作战。
 
-- 6 名成员（含管理员 1 名）全部在仓库成员列表内
-- 主分支 `master` 设置为「保护分支 + 评审模式」，仅管理员可推送、仅管理员可合并
-- 成员无直接推送权限，向 `master` 推送会被 Gitee 自动转成 Pull Request（即"申请"）
-- 详细流程见 [CONTRIBUTING.md](CONTRIBUTING.md)，成员名单见 [TEAM.md](TEAM.md)
+本项目把它做成一个可以"亲手走一遍"的推演游戏：
 
-## 二、成员与分工
+- **地图** 20 个真实地点（遵义、土城、茅台、娄山关、扎西、皎平渡……），节点间连线即行军道路
+- **四渡判定** 每次跨越赤水河算一次"渡"，方向必须符合 **西 → 东 → 西 → 东**，否则不计入
+- **回合制** 每移动一次消耗 1 回合、消耗补给；30 回合内必须完成四渡并抵达皎平渡
+- **敌军 AI** 四路敌军（川军、滇军、中央军、黔军）从不同方向向你靠拢，撞上就开战
+- **随机事件** 遵义会议、娄山关大捷、打土豪分田地、敌机轰炸、断粮……共 20 张事件卡
+- **资源管理** 兵力 / 士气 / 补给三条线互相牵制
 
-| 角色 | 人数 | 权限 |
-| --- | --- | --- |
-| 管理员（组长） | 1 | 推送、评审、合并 PR、管理成员 |
-| 成员 | 5 | 推送自己的分支、发起 PR、参与评审意见 |
+**胜负**：完成四渡 + 抵达皎平渡 = 胜利；兵力耗尽、或 30 回合内未完成 = 失败。
 
-具体名单与章节分工填写在 [TEAM.md](TEAM.md)。
+---
+
+## 二、怎么玩
+
+### 玩家
+
+直接双击 `index.html`，用任何现代浏览器打开即可，**不需要装任何东西、不需要起服务器**。
+
+### 开发者
+
+同样双击就行。如果需要本地服务器（例如后续要加载图片素材），可以：
+
+```powershell
+# 任选一种
+npx serve .
+python -m http.server 8000
+```
+
+### 自测（核心逻辑，无需浏览器）
+
+```powershell
+node tests/simulate.js
+```
+
+会检查地图数据完整性，并跑 300 局最优路线统计胜率。
+
+---
 
 ## 三、目录结构
 
 ```
 .
-├─ README.md                 本文件：仓库说明与协作规则
-├─ CONTRIBUTING.md           贡献规范：分支命名、提交信息、PR 申请与评审流程
-├─ TEAM.md                   6 人成员表与分工进度
-├─ gitee.config.example.json 一键配置脚本的配置模板（复制为 gitee.config.json 使用）
-├─ scripts/
-│   └─ setup-gitee.ps1       一键完成：建仓库 + 添加 6 名成员 + 保护分支 + 推送
-├─ .gitee/
-│   ├─ PULL_REQUEST_TEMPLATE.md  发起 PR 时自动带出的申请模板
-│   └─ ISSUE_TEMPLATE.md         任务/问题模板
-└─ docs/
-    ├─ README.md             各目录用途说明
-    ├─ 分工与进度.md          章节分工、时间节点、完成状态
-    ├─ 资料/                  参考文献、原始素材（大文件放这里）
-    └─ 定稿/                  最终提交版文档
+├─ index.html                游戏入口（唯一页面）
+├─ styles/
+│  ├─ main.css               设计变量、页面骨架、通用按钮    …… 成员 E
+│  └─ game.css               地图 / 节点 / 面板视觉          …… 成员 E
+├─ src/
+│  ├─ data/
+│  │  ├─ map.data.js         节点、连线、河流、敌军…… 纯数据  …… 成员 A
+│  │  └─ events.data.js      事件卡纯数据                    …… 成员 B
+│  ├─ core/
+│  │  ├─ util.js             通用工具（随机、格式化）        …… 组长
+│  │  ├─ state.js            游戏状态、日志、数值结算        …… 组长
+│  │  ├─ mapgraph.js         图结构：邻接、距离、寻路        …… 成员 A
+│  │  ├─ battle.js           战斗结算                       …… 成员 C
+│  │  ├─ events.js           事件抽取与结算                 …… 成员 B
+│  │  └─ game.js             回合循环、敌人 AI              …… 组长
+│  ├─ ui/
+│  │  ├─ render.js           SVG 地图与 HUD 绘制            …… 成员 D
+│  │  └─ audio.js            WebAudio 合成音效              …… 成员 C
+│  └─ main.js                启动与交互接线                 …… 组长
+├─ tests/
+│  └─ simulate.js            无浏览器逻辑自测               …… 成员 E
+└─ docs/                     玩法设计、开发分工、Gitee 配置说明
 ```
 
-## 四、管理员首次初始化（一次性）
+---
 
-需要有一个 Gitee 私人令牌（设置 → 私人令牌，勾选 `user_info`、`projects`、`pull_requests`），然后在本目录执行：
+## 四、技术约定（很重要，改代码前先看）
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\setup-gitee.ps1 -Interactive
-```
+1. **不使用 ES Module、不使用打包工具。**
+   所有 JS 都是普通 `<script>`，按顺序加载，挂在全局 `Game` 命名空间下：
 
-交互式问三件事：令牌 → 私有还是公开 → 5 位成员的 Gitee 用户名，随后自动完成「建仓库 → 加 6 名成员 → 主分支保护 + 评审模式 → 代码审查 → 推送」。
-详细说明与失败排查见 [docs/Gitee-仓库配置说明.md](docs/Gitee-仓库配置说明.md)。
-
-## 五、第一次怎么用（新成员必读）
-
-1. 登录 Gitee，确认已收到并接受仓库邀请（消息中心或仓库页面提示）。
-2. 配置 Git 身份（只需一次）：
-
-   ```bash
-   git config --global user.name  "你的名字"
-   git config --global user.email "你的Gitee邮箱"
+   ```js
+   (function (G) {
+     'use strict';
+     G.Something = { /* ... */ };
+   })(typeof window !== 'undefined' ? window : globalThis);
    ```
 
-3. 克隆仓库：
+   原因：要求 `file://` 双击直接可玩，而 ES Module 在 `file://` 下会被 CORS 拦截。
 
-   ```bash
-   git clone https://gitee.com/<管理员用户名>/<仓库名>.git
-   cd <仓库名>
-   ```
+2. **不要在 `data/*.js` 里写逻辑。** 纯数据文件只放数组和对象，方便非程序员同学维护。
 
-4. 之后的每一次改动，都按 [CONTRIBUTING.md](CONTRIBUTING.md) 的"申请流程"走：
+3. **UI 只读状态。** `Render.draw(state)` 不得修改 `state`；所有状态变化都走 `Core` / `State` 的函数。
 
-   ```bash
-   git checkout -b feat/第3章-现代战争
-   # ……编辑文件……
-   git add .
-   git commit -m "feat(第3章): 补充信息化战争案例"
-   git push -u origin feat/第3章-现代战争
-   ```
+4. **改完必须跑一次 `node tests/simulate.js`。** 它会检查地图数据是否写错、最优路线是否仍能通关。
 
-5. 到 Gitee 仓库页面点「+ Pull Request」，源分支选自己的分支，目标分支选 `master`，按模板填写后提交申请。
-6. 管理员评审通过并合并，改动才会进入 `master`。
+5. **编码统一 UTF-8，换行 LF。** `.gitattributes` 已配置，别改成 CRLF。
 
-## 六、管理员要做的事
+---
 
-- 收到 PR 通知后 24 小时内评审：看内容、看冲突、写评审意见
-- 合并前确认：无冲突、格式一致、未提交无关文件（见 `.gitignore`）
-- 成员增删、分支保护规则调整，见 [docs/Gitee-仓库配置说明.md](docs/Gitee-仓库配置说明.md)
+## 五、协作方式
 
-## 七、许可
+本项目使用 **分支开发 + Pull Request 申请 + 管理员评审** 的流程：
 
-课程作业，仅供组内使用。
+- 主分支 `master` 已设为**保护分支 + 评审模式**，任何人都不能直接推送
+- 每位成员在 `feat/xxx` 分支上开发，完成后在 Gitee 发起 Pull Request
+- 管理员评审通过后合并
+
+详细规则见 [CONTRIBUTING.md](CONTRIBUTING.md)，分工见 [docs/开发分工.md](docs/开发分工.md)，设计细节见 [docs/玩法设计.md](docs/玩法设计.md)。
+
+仓库地址：<https://gitee.com/zhuwj1221/siduchishuixiaoyouxiwangyeban>
+
+---
+
+## 六、许可
+
+课程作业，仅供组内学习使用。历史内容参考公开党史军史资料。
