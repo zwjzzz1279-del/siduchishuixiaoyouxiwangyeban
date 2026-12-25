@@ -1,0 +1,28 @@
+{
+  "_说明": "复制本文件为 gitee.config.json 后填写。gitee.config.json 已在 .gitignore 中，不会被提交。",
+  "owner": "",
+  "repo": "military-theory-final",
+  "description": "军事理论期末作业 · 6 人小组协作仓库",
+  "private": true,
+  "has_wiki": false,
+  "defaultBranch": "",
+  "members": [
+    { "username": "member1", "permission": "push", "name": "成员1" },
+    { "username": "member2", "permission": "push", "name": "成员2" },
+    { "username": "member3", "permission": "push", "name": "成员3" },
+    { "username": "member4", "permission": "push", "name": "成员4" },
+    { "username": "member5", "permission": "push", "name": "成员5" }
+  ],
+  "protection": {
+    "pusher": "admin",
+    "merger": "admin",
+    "mode": "review"
+  },
+  "reviewer": {
+    "enabled": true,
+    "assignees": "",
+    "assignees_number": 1,
+    "testers": "",
+    "testers_number": 0
+  }
+}

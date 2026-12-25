@@ -1,0 +1,30 @@
+# ---- Office / 文档临时文件 ----
+~$*
+*.tmp
+*.bak
+.~lock.*#
+
+# ---- 系统垃圾 ----
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# ---- 编辑器 / IDE ----
+.vscode/
+.idea/
+*.swp
+
+# ---- 本地配置与密钥（切勿提交） ----
+gitee.config.json
+.env
+.env.*
+*.token
+*.pem
+*.key
+
+# ---- 构建产物 ----
+dist/
+build/
+out/
+node_modules/
+*.log
