@@ -29,8 +29,6 @@ out/
 node_modules/
 *.log
 
-# 测试产生的临时文件
- tests/_shot.png
+# ---- 测试 / 截图产生的临时文件 ----
+tests/_shot.png
 tests/_dom.html
-
-docs/Ԥ��.png
