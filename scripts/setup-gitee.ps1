@@ -226,7 +226,7 @@ if (-not $DryRun) {
     }
 }
 
-$owner = if ($cfg.owner) { $cfg.owner } elseif ($who.Data) { $who.Data.login } else { 'owner' }
+$owner = if ($cfg.owner) { $cfg.owner } elseif ($who.Data) { $who.Data.login } else { '<令牌所属账号>' }
 $repo  = $cfg.repo
 $full  = "$owner/$repo"
 Write-Ok "登录用户：$(if ($who.Data) { $who.Data.login } else { '(dry-run)' })"
