@@ -82,24 +82,30 @@ if ($Interactive) {
     $vis = Read-Host ' 仓库是否私有？（回车=私有 Y / 输入 n = 公开）'
     $cfg.private = -not ($vis -match '^\s*[nN]')
 
-    $current = @($cfg.members)
-    $filled  = @()
-    for ($i = 0; $i -lt 5; $i++) {
-        $default = ''
-        if ($i -lt $current.Count) { $default = [string]$current[$i].username }
-        if ($default -match '^member\d+$') { $default = '' }
-
-        $prompt = " 成员 $($i + 1) 的 Gitee 用户名"
-        if ($default) { $prompt += "（回车保留 $default）" }
-        $value = Read-Host $prompt
-        if ([string]::IsNullOrWhiteSpace($value)) { $value = $default }
-        if ([string]::IsNullOrWhiteSpace($value)) {
-            Write-Warn " 成员 $($i + 1) 留空，稍后可在网页端补加"
-            continue
-        }
-        $filled += [pscustomobject]@{ username = $value.Trim(); permission = 'push'; name = "成员$($i + 1)" }
+    if ($SkipMembers) {
+        Write-Warn ' 已指定 -SkipMembers：本次只建仓库和权限，成员以后再补'
     }
-    $cfg.members = $filled
+    else {
+        $current = @($cfg.members)
+        $filled  = @()
+        Write-Host ' 成员暂时没有？直接一路回车跳过，之后随时重跑补上。' -ForegroundColor DarkGray
+        for ($i = 0; $i -lt 5; $i++) {
+            $default = ''
+            if ($i -lt $current.Count) { $default = [string]$current[$i].username }
+            if ($default -match '^member\d+$') { $default = '' }
+
+            $prompt = " 成员 $($i + 1) 的 Gitee 用户名"
+            if ($default) { $prompt += "（回车保留 $default）" }
+            $value = Read-Host $prompt
+            if ([string]::IsNullOrWhiteSpace($value)) { $value = $default }
+            if ([string]::IsNullOrWhiteSpace($value)) {
+                Write-Warn " 成员 $($i + 1) 留空，稍后可在网页端补加"
+                continue
+            }
+            $filled += [pscustomobject]@{ username = $value.Trim(); permission = 'push'; name = "成员$($i + 1)" }
+        }
+        $cfg.members = $filled
+    }
 
     # 回写到 gitee.config.json，下次直接重跑即可（该文件已被 .gitignore 忽略）
     try {
@@ -312,71 +318,8 @@ else {
     }
 }
 
-# ================================================================ 4. 保护分支
-Write-Step "4/6 设置保护分支 $defaultBranch（评审模式：成员只能提 PR 申请）"
-if ($SkipProtection) {
-    Write-Warn '已指定 -SkipProtection，跳过'
-}
-elseif (-not $state.Repo) {
-    Write-Warn '仓库未就绪，跳过'
-}
-else {
-    $pusher   = if ($cfg.protection.pusher) { [string]$cfg.protection.pusher } else { 'admin' }
-    $merger   = if ($cfg.protection.merger) { [string]$cfg.protection.merger } else { 'admin' }
-    $mode     = if ($cfg.protection.mode)   { [string]$cfg.protection.mode }   else { 'review' }
-    $ruleBody = @{ pusher = $pusher; merger = $merger; mode = $mode }
-
-    $new = Invoke-Gitee -Method PUT -Path "/repos/$full/branches/setting/new" -Body ($ruleBody + @{ wildcard = $defaultBranch })
-    if ($new.Ok) {
-        Write-Ok "保护分支规则已创建：$defaultBranch（可推送=$pusher，可合并=$merger，模式=$mode）"
-        $state.Protection = $true
-    }
-    else {
-        Write-Warn "新建规则返回 $(Get-ApiError $new)，改为更新已有规则…"
-        $upd = Invoke-Gitee -Method PUT -Path "/repos/$full/branches/$([uri]::EscapeDataString($defaultBranch))/setting" -Body $ruleBody
-        if ($upd.Ok) {
-            Write-Ok "保护分支规则已更新：$defaultBranch（可推送=$pusher，可合并=$merger，模式=$mode）"
-            $state.Protection = $true
-        }
-        else {
-            Write-Err "设置保护分支失败 -> $(Get-ApiError $upd)"
-            Write-Warn '  手动设置：仓库 → 管理 → 保护分支设置 → 新建规则'
-            Write-Warn "  分支填 $defaultBranch；可推送=仓库管理员；可合并=仓库管理员；勾选「评审模式」"
-        }
-    }
-}
-
-# ================================================================ 5. 代码审查
-Write-Step '5/6 设置代码审查（合并前必须评审通过）'
-if (-not $cfg.reviewer -or -not $cfg.reviewer.enabled) {
-    Write-Warn '配置未启用 reviewer，跳过'
-}
-elseif (-not $state.Repo) {
-    Write-Warn '仓库未就绪，跳过'
-}
-else {
-    $assignees = if ($cfg.reviewer.assignees) { [string]$cfg.reviewer.assignees } else { $owner }
-    $body = @{
-        assignees        = $assignees
-        testers          = if ($cfg.reviewer.testers) { [string]$cfg.reviewer.testers } else { $assignees }
-        assignees_number = if ($null -ne $cfg.reviewer.assignees_number) { [int]$cfg.reviewer.assignees_number } else { 1 }
-        testers_number   = if ($null -ne $cfg.reviewer.testers_number)   { [int]$cfg.reviewer.testers_number }   else { 0 }
-    }
-    $r = Invoke-Gitee -Method PUT -Path "/repos/$full/reviewer" -Body $body
-    if ($r.Ok) {
-        Write-Ok "审查人：$assignees，最少 $($body.assignees_number) 人通过评审才能合并"
-        $state.Review = 'on'
-    }
-    else {
-        Write-Warn "API 返回 $(Get-ApiError $r)"
-        Write-Warn '  该配置在部分账号类型下不可用，不影响「保护分支评审模式」的核心效果；'
-        Write-Warn '  可在网页端补：仓库 → 管理 → 代码审查设置 → 最少审查人数 1'
-        $state.Review = 'manual'
-    }
-}
-
-# ================================================================ 6. 推送
-Write-Step '6/6 绑定 origin 并推送本地代码'
+# ================================================================ 4. 推送
+Write-Step '4/6 绑定 origin 并推送本地代码（先把分支推上去，保护规则才有分支可保护）'
 $cloneUrl = "https://gitee.com/$full.git"
 if ($SkipPush) {
     Write-Warn '已指定 -SkipPush，跳过'
@@ -420,12 +363,75 @@ else {
             else {
                 Write-Err "推送失败（退出码 $LASTEXITCODE）"
                 $out | Where-Object { $_ -match 'error|fatal|denied|authentication|hint|remote' } | ForEach-Object { Write-Host "         $_" -ForegroundColor DarkGray }
-                Write-Warn '  手动执行：git push -u origin HEAD（首次会弹窗要求登录 Gitee 账号）'
+                Write-Warn '  手动执行：git push -u origin HEAD（首次会弹窗要求登录 Gitee 账号）；也可直接手动推送后重跑脚本'
                 $state.Push = 'failed'
             }
         }
     }
     finally { Pop-Location }
+}
+
+# ================================================================ 5. 保护分支
+Write-Step "5/6 设置保护分支 $defaultBranch（评审模式：成员只能提 PR 申请）"
+if ($SkipProtection) {
+    Write-Warn '已指定 -SkipProtection，跳过'
+}
+elseif (-not $state.Repo) {
+    Write-Warn '仓库未就绪，跳过'
+}
+else {
+    $pusher   = if ($cfg.protection.pusher) { [string]$cfg.protection.pusher } else { 'admin' }
+    $merger   = if ($cfg.protection.merger) { [string]$cfg.protection.merger } else { 'admin' }
+    $mode     = if ($cfg.protection.mode)   { [string]$cfg.protection.mode }   else { 'review' }
+    $ruleBody = @{ pusher = $pusher; merger = $merger; mode = $mode }
+
+    $new = Invoke-Gitee -Method PUT -Path "/repos/$full/branches/setting/new" -Body ($ruleBody + @{ wildcard = $defaultBranch })
+    if ($new.Ok) {
+        Write-Ok "保护分支规则已创建：$defaultBranch（可推送=$pusher，可合并=$merger，模式=$mode）"
+        $state.Protection = $true
+    }
+    else {
+        Write-Warn "新建规则返回 $(Get-ApiError $new)，改为更新已有规则…"
+        $upd = Invoke-Gitee -Method PUT -Path "/repos/$full/branches/$([uri]::EscapeDataString($defaultBranch))/setting" -Body $ruleBody
+        if ($upd.Ok) {
+            Write-Ok "保护分支规则已更新：$defaultBranch（可推送=$pusher，可合并=$merger，模式=$mode）"
+            $state.Protection = $true
+        }
+        else {
+            Write-Err "设置保护分支失败 -> $(Get-ApiError $upd)"
+            Write-Warn '  手动设置：仓库 → 管理 → 保护分支设置 → 新建规则'
+            Write-Warn "  分支填 $defaultBranch；可推送=仓库管理员；可合并=仓库管理员；勾选「评审模式」"
+        }
+    }
+}
+
+# ================================================================ 6. 代码审查
+Write-Step '6/6 设置代码审查（合并前必须评审通过）'
+if (-not $cfg.reviewer -or -not $cfg.reviewer.enabled) {
+    Write-Warn '配置未启用 reviewer，跳过'
+}
+elseif (-not $state.Repo) {
+    Write-Warn '仓库未就绪，跳过'
+}
+else {
+    $assignees = if ($cfg.reviewer.assignees) { [string]$cfg.reviewer.assignees } else { $owner }
+    $body = @{
+        assignees        = $assignees
+        testers          = if ($cfg.reviewer.testers) { [string]$cfg.reviewer.testers } else { $assignees }
+        assignees_number = if ($null -ne $cfg.reviewer.assignees_number) { [int]$cfg.reviewer.assignees_number } else { 1 }
+        testers_number   = if ($null -ne $cfg.reviewer.testers_number)   { [int]$cfg.reviewer.testers_number }   else { 0 }
+    }
+    $r = Invoke-Gitee -Method PUT -Path "/repos/$full/reviewer" -Body $body
+    if ($r.Ok) {
+        Write-Ok "审查人：$assignees，最少 $($body.assignees_number) 人通过评审才能合并"
+        $state.Review = 'on'
+    }
+    else {
+        Write-Warn "API 返回 $(Get-ApiError $r)"
+        Write-Warn '  该配置在部分账号类型下不可用，不影响「保护分支评审模式」的核心效果；'
+        Write-Warn '  可在网页端补：仓库 → 管理 → 代码审查设置 → 最少审查人数 1'
+        $state.Review = 'manual'
+    }
 }
 
 # ================================================================ 汇总

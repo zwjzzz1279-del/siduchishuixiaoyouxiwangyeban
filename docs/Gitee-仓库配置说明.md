@@ -14,6 +14,17 @@ powershell -ExecutionPolicy Bypass -File .\scripts\setup-gitee.ps1 -Interactive
 
 它会依次问你：令牌 → 私有还是公开 → 5 位成员的 Gitee 用户名，然后自动建仓库、拉人、设保护分支、推送。缺配置文件时会自动从模板生成。
 
+### 成员还没凑齐？先建仓库，以后再补
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\setup-gitee.ps1 -Interactive -SkipMembers
+```
+
+只做：建仓库 → 推送代码 → `master` 保护分支 + 评审模式 + 代码审查。**这些都不依赖成员**，先建好就能用。
+等凑齐人之后，再跑一次（去掉 `-SkipMembers`，或在网页端 管理 → 仓库成员 添加），脚本幂等，不会重建仓库、不会重复加人。
+
+> 成员数达到 6 之前，PR 页面上只有你自己能提/合并；不影响保护规则生效。
+
 ### 或者先填配置再跑（适合一次填好、以后重跑）
 
 1. 在 Gitee 生成私人令牌：**设置 → 私人令牌 → 生成新令牌**
