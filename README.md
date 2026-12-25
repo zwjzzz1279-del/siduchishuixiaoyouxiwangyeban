@@ -48,6 +48,34 @@ node tests/simulate.js
 
 会检查地图数据完整性，并跑 300 局最优路线统计胜率。
 
+### 部署到公网（EdgeOne Pages Drop）
+
+本项目零构建，根目录 `index.html` 就是成品。但要上传的只有运行必需的文件，
+根目录还混着 `.git` / `docs` / `tests` 等无关内容，所以先用脚本打一个干净包：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\build-dist.ps1
+```
+
+它会生成 `dist/`（约 70 KB，14 个文件），结构为：
+
+```
+dist/
+├─ index.html      ← 必须在根目录，平台靠它当首页
+├─ styles/
+└─ src/
+```
+
+然后：
+
+1. 打开 <https://pages.edgeone.ai/zh/drop>
+2. 把整个 **`dist` 文件夹**拖进上传区
+3. 可自定义子域名（如 `siduchishui.edgeone.app`），不填则自动生成
+4. 点「部署」，约 10 秒后拿到 HTTPS 网址
+
+> 免费、无需信用卡。`dist/` 是构建产物，已在 `.gitignore` 里，不入库。
+> 改完代码重新跑一次 `build-dist.ps1` 再拖一遍即可更新。
+
 ---
 
 ## 三、目录结构
