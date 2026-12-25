@@ -6,6 +6,16 @@
 
 ## 一、一键脚本（推荐）
 
+### 最省事：一条命令（交互式，边跑边问）
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\setup-gitee.ps1 -Interactive
+```
+
+它会依次问你：令牌 → 私有还是公开 → 5 位成员的 Gitee 用户名，然后自动建仓库、拉人、设保护分支、推送。缺配置文件时会自动从模板生成。
+
+### 或者先填配置再跑（适合一次填好、以后重跑）
+
 1. 在 Gitee 生成私人令牌：**设置 → 私人令牌 → 生成新令牌**
    勾选权限：`user_info`、`projects`、`pull_requests`
 2. 复制配置模板并填写：

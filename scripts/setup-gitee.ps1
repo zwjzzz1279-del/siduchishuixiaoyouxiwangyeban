@@ -35,7 +35,8 @@ param(
     [switch]$SkipMembers,
     [switch]$SkipProtection,
     [switch]$SkipPush,
-    [switch]$DryRun
+    [switch]$DryRun,
+    [switch]$Interactive
 )
 
 $ErrorActionPreference = 'Stop'
@@ -54,16 +55,54 @@ function Mask { param([string]$Text) if ($Token) { $Text -replace [regex]::Escap
 
 # ---------------------------------------------------------------- 配置
 if (-not (Test-Path $ConfigPath)) {
-    throw "找不到配置文件：$ConfigPath`n请先复制 gitee.config.example.json 为 gitee.config.json 并填写。"
+    $example = Join-Path $RepoRoot 'gitee.config.example.json'
+    if ($Interactive -and (Test-Path $example)) {
+        Copy-Item $example $ConfigPath
+        Write-Host "已根据模板生成 $ConfigPath" -ForegroundColor DarkGray
+    }
+    else {
+        throw "找不到配置文件：$ConfigPath`n请先复制 gitee.config.example.json 为 gitee.config.json 并填写。"
+    }
 }
 $cfg = Get-Content $ConfigPath -Raw -Encoding UTF8 | ConvertFrom-Json
 
-if ([string]::IsNullOrWhiteSpace($cfg.repo)) { throw '配置文件里 repo（仓库名）不能为空' }
 if ([string]::IsNullOrWhiteSpace($Token)) {
     $secure = Read-Host -AsSecureString ' 请输入 Gitee 私人令牌（输入内容不显示）'
     $Token  = [System.Net.NetworkCredential]::new('', $secure).Password.Trim()
 }
 if ([string]::IsNullOrWhiteSpace($Token)) { throw '未提供 Gitee 私人令牌' }
+
+# ---------------------------------------------------------------- 交互补全（可选）
+if ($Interactive) {
+    Write-Step '交互补全：仓库名与 5 名成员'
+    if ([string]::IsNullOrWhiteSpace($cfg.repo)) {
+        $answer = Read-Host ' 仓库名（回车用 military-theory-final）'
+        $cfg.repo = if ($answer) { $answer.Trim() } else { 'military-theory-final' }
+    }
+    $vis = Read-Host ' 仓库是否私有？（回车=私有 Y / 输入 n = 公开）'
+    $cfg.private = -not ($vis -match '^\s*[nN]')
+
+    $current = @($cfg.members)
+    $filled  = @()
+    for ($i = 0; $i -lt 5; $i++) {
+        $default = ''
+        if ($i -lt $current.Count) { $default = [string]$current[$i].username }
+        if ($default -match '^member\d+$') { $default = '' }
+
+        $prompt = " 成员 $($i + 1) 的 Gitee 用户名"
+        if ($default) { $prompt += "（回车保留 $default）" }
+        $value = Read-Host $prompt
+        if ([string]::IsNullOrWhiteSpace($value)) { $value = $default }
+        if ([string]::IsNullOrWhiteSpace($value)) {
+            Write-Warn " 成员 $($i + 1) 留空，稍后可在网页端补加"
+            continue
+        }
+        $filled += [pscustomobject]@{ username = $value.Trim(); permission = 'push'; name = "成员$($i + 1)" }
+    }
+    $cfg.members = $filled
+}
+
+if ([string]::IsNullOrWhiteSpace($cfg.repo)) { throw '配置文件里 repo（仓库名）不能为空' }
 
 $state = [ordered]@{
     Repo       = $false
