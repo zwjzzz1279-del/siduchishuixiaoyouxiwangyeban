@@ -54,13 +54,11 @@
   min-height: 380px;
   display: block;
   touch-action: manipulation;
-  /* 卫星底图（图内已带暗角）+ 羊皮纸蒙版：保留旧地图的暖色基调，同时让标注看得清 */
-  background-image:
-    linear-gradient(rgba(243, 236, 222, .60), rgba(236, 224, 204, .60)),
-    url("basemap.jpg");
-  background-size: cover, cover;
-  background-position: center, center;
-  background-repeat: no-repeat, no-repeat;
+  /* 卫星底图直接铺满（图内已带暗角），不再叠加羊皮纸蒙版 */
+  background-image: url("basemap.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 
 .map-legend {
