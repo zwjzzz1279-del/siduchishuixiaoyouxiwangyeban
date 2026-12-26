@@ -3,6 +3,8 @@
 > 军事理论课程实践作业 —— 以 1935 年中央红军四渡赤水为背景的**回合制军事推演小游戏**
 > 纯 HTML / CSS / JavaScript，**零依赖、零构建**，双击 `index.html` 即可游玩。
 
+**在线试玩**：<https://heroic-mooncake-510040.netlify.app>
+
 ---
 
 ## 一、这是什么
