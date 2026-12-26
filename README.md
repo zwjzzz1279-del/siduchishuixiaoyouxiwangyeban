@@ -13,16 +13,20 @@
 
 本项目把它做成一个可以"亲手走一遍"的推演游戏：
 
-- **地图** 20 个真实地点（遵义、土城、茅台、娄山关、扎西、皎平渡……），节点间连线即行军道路
+- **地图** 20 个地点按**真实经纬度**投影到 760×520 画布，底图用卫星影像（Esri World Imagery，带暗角），赤水河 / 金沙江按真实河道绘制
+- **地点事件卡** 鼠标悬停任意地点，屏幕中央弹出该地的 1935 年史实（纸面卡片，不挡行军点击；战报弹窗打开时自动让位）
 - **四渡判定** 每次跨越赤水河算一次"渡"，方向必须符合 **西 → 东 → 西 → 东**，否则不计入
 - **回合制** 每移动一次消耗 1 回合、消耗补给；30 回合内必须完成四渡并抵达皎平渡
-- **敌军 AI** 四路敌军（川军、滇军、中央军、黔军）从不同方向向你靠拢，撞上就开战
-- **随机事件** 遵义会议、娄山关大捷、打土豪分田地、敌机轰炸、断粮……共 20 张事件卡
+- **敌军 AI** 四路敌军（川军、滇军、中央军、黔军）从不同方向向你靠拢，撞上就开战，打完弹**战报卡片**（大捷 / 捷报 / 惨胜 / 失利 / 溃退）
+- **随机事件** 遵义会议、娄山关大捷、打土豪分田地、敌机轰炸、断粮……共 **59 张**事件卡，支持条件触发与连续触发链
+- **行军痕迹** 走过的路线留虚线轨迹，便于复盘
 - **资源管理** 兵力 / 士气 / 补给三条线互相牵制
 
 **胜负**：完成四渡 + 抵达皎平渡 = 胜利；兵力耗尽、或 30 回合内未完成 = 失败。
 
-![游戏界面预览](docs/预览.png)
+![游戏界面预览](docs/预览.jpg)
+
+> 截图说明：底图为卫星影像（Esri World Imagery，页面右下角有署名）；把鼠标移到任意地点，会弹出该地的史实卡片。
 
 ---
 
@@ -48,9 +52,17 @@ python -m http.server 8000
 node tests/simulate.js
 node tests/mapgraph.test.js
 node tests/map-layout.test.js
+node tests/battle-sim.js
 ```
 
-`simulate.js` 检查整体数据完整性并跑 300 局最优路线统计胜率；`mapgraph.test.js` 校验连通性、最短路 `shortestPath`、可达集 `reachableFrom`、`distance` / `stepToward`、渡河方向与异常连线容错（25 项）；`map-layout.test.js` 校验 20 个点的标签防遮挡与字段完整性（8 项）。地图组第二轮改动见 [`docs/地图组-第二轮报告.md`](docs/地图组-第二轮报告.md)。
+四套测试全绿才算过：
+
+- `simulate.js`：整体数据完整性 + 300 局最优路线胜率
+- `mapgraph.test.js`：连通性、最短路 `shortestPath`、可达集 `reachableFrom`、`distance` / `stepToward`、渡河方向与异常连线容错（**25 项**）
+- `map-layout.test.js`：20 个点的坐标、标签防遮挡与字段完整性（**8 项**）
+- `battle-sim.js`：战斗结算、地形加成、整局平衡（每局约 4 次交战）
+
+地图组两轮改动见 [`docs/地图组-第一轮报告.md`](docs/地图组-第一轮报告.md)、[`docs/地图组-第二轮报告.md`](docs/地图组-第二轮报告.md)；界面组见 [`docs/界面组-交互与适配报告.md`](docs/界面组-交互与适配报告.md)。
 
 ### 部署到公网（Netlify）
 
@@ -90,24 +102,35 @@ dist/
 ├─ index.html                游戏入口（唯一页面）
 ├─ styles/
 │  ├─ main.css               设计变量、页面骨架、通用按钮    …… 成员 E
-│  └─ game.css               地图 / 节点 / 面板视觉          …… 成员 E
+│  ├─ game.css               地图 / 节点 / 面板视觉          …… 成员 E
+│  ├─ interface.css          行军痕迹、战斗反馈、窄屏适配    …… 成员 D
+│  ├─ battle-report.css      战报弹窗样式                    …… 成员 C
+│  ├─ place-card.css         地点事件卡样式                  …… 组长
+│  └─ basemap.jpg            卫星底图（3040×2080，含暗角）   …… 组长
 ├─ src/
 │  ├─ data/
-│  │  ├─ map.data.js         节点、连线、河流、敌军…… 纯数据  …… 成员 A
-│  │  └─ events.data.js      事件卡纯数据                    …… 成员 B
+│  │  ├─ map.data.js         节点（真实经纬度投影）、连线、河流、敌军  …… 成员 A
+│  │  └─ events.data.js      事件卡纯数据（59 张）           …… 成员 B
 │  ├─ core/
 │  │  ├─ util.js             通用工具（随机、格式化）        …… 组长
 │  │  ├─ state.js            游戏状态、日志、数值结算        …… 组长
 │  │  ├─ mapgraph.js         图结构：邻接、距离、寻路        …… 成员 A
 │  │  ├─ battle.js           战斗结算                       …… 成员 C
-│  │  ├─ events.js           事件抽取与结算                 …… 成员 B
+│  │  ├─ events.js           事件抽取、条件与触发链          …… 成员 B
 │  │  └─ game.js             回合循环、敌人 AI              …… 组长
 │  ├─ ui/
 │  │  ├─ render.js           SVG 地图与 HUD 绘制            …… 成员 D
-│  │  └─ audio.js            WebAudio 合成音效              …… 成员 C
+│  │  ├─ audio.js            WebAudio 合成音效              …… 成员 C
+│  │  ├─ battle-report.js    战报弹窗                        …… 成员 C
+│  │  └─ place-card.js       地点事件卡（悬停弹出）          …… 组长
 │  └─ main.js                启动与交互接线                 …… 组长
 ├─ tests/
-│  └─ simulate.js            无浏览器逻辑自测               …… 成员 E
+│  ├─ simulate.js            无浏览器逻辑自测（300 局）      …… 成员 E
+│  ├─ battle-sim.js          战斗平衡自测                    …… 成员 C
+│  ├─ mapgraph.test.js       图结构与最短路（25 项）         …… 成员 A
+│  └─ map-layout.test.js     坐标与标签布局（8 项）          …… 成员 A
+├─ netlify.toml              Netlify 构建与缓存配置          …… 组长
+├─ scripts/build-dist.js     跨平台打包脚本                  …… 组长
 └─ docs/                     玩法设计、开发分工、Gitee 配置说明
 ```
 
@@ -131,7 +154,7 @@ dist/
 
 3. **UI 只读状态。** `Render.draw(state)` 不得修改 `state`；所有状态变化都走 `Core` / `State` 的函数。
 
-4. **改完必须跑一次 `node tests/simulate.js`。** 它会检查地图数据是否写错、最优路线是否仍能通关。
+4. **改完必须跑一遍四套测试。** 至少跑 `node tests/simulate.js`（检查地图数据是否写错、最优路线是否仍能通关）；动了地图坐标或战斗数值时，`map-layout.test.js` / `battle-sim.js` 也必须一起跑。
 
 5. **编码统一 UTF-8，换行 LF。** `.gitattributes` 已配置，别改成 CRLF。
 
