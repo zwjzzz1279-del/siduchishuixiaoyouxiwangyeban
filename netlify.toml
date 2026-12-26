@@ -1,0 +1,27 @@
+# ===========================================================
+# Netlify 站点配置
+#
+# 发布链路：Gitee 仓库（主仓） --镜像--> GitHub 仓库 --Netlify 自动构建--> 线上
+# 配置步骤见 docs/部署与自动发布.md
+#
+# 本项目零依赖、零构建工具，构建命令只是把 index.html + styles/ + src/
+# 复制到 dist/，与本地手动打包（scripts/build-dist.ps1）用的是同一份逻辑。
+# ===========================================================
+
+[build]
+  command = "node scripts/build-dist.js"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# 静态资源短缓存：改完刷新就能看到，不用清浏览器缓存
+[[headers]]
+  for = "/src/*"
+  [headers.values]
+    Cache-Control = "public, max-age=300"
+
+[[headers]]
+  for = "/styles/*"
+  [headers.values]
+    Cache-Control = "public, max-age=300"

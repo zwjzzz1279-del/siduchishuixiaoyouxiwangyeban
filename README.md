@@ -54,8 +54,11 @@ node tests/map-layout.test.js
 
 ### 部署到公网（Netlify）
 
-本项目零构建，根目录 `index.html` 就是成品。但要上传的只有运行必需的文件，
-根目录还混着 `.git` / `docs` / `tests` 等无关内容，所以先用脚本打一个干净包：
+发布链路：**Gitee `master` → GitHub 镜像仓 → Netlify 自动构建**。合并进 master 后 1–5 分钟线上自动更新，
+不再需要手动打包上传。一次性配置步骤见 [`docs/部署与自动发布.md`](docs/部署与自动发布.md)。
+
+构建配置写在仓库根的 `netlify.toml`（`node scripts/build-dist.js` + 发布目录 `dist`），
+与本地手动打包共用同一份逻辑：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\build-dist.ps1
@@ -70,15 +73,11 @@ dist/
 └─ src/
 ```
 
-然后：
+本地预览不需要打包，直接起一个静态服务器即可（见上一节）。
 
-1. 登录 <https://app.netlify.com/drop>（**必须先登录**，匿名拖拽部署会被加登录门禁）
-2. 把整个 **`dist` 文件夹**拖进上传区
-3. 等待几秒，得到 `https://xxx.netlify.app` 网址
-4. 进站点设置，确认访问控制为「公开」，否则外部访问会返回 401
-
-> 免费、永久、无需备案。`dist/` 是构建产物，已在 `.gitignore` 里，不入库。
-> 改完代码重新跑一次 `build-dist.ps1`，再把 `dist` 拖到 Netlify 的 Deploys 页面即可更新。
+> 兜底方案（镜像或 Netlify 故障时）：把 `dist` 文件夹拖进 <https://app.netlify.com/drop>（需先登录），
+> 并在站点设置里确认访问控制为「公开」，否则外部访问会返回 401。
+> `dist/` 是构建产物，已在 `.gitignore` 里，不入库。
 
 线上地址：<https://heroic-mooncake-510040.netlify.app>
 
