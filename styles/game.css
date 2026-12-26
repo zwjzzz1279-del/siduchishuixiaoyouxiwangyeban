@@ -103,7 +103,7 @@
 
 .river {
   fill: none;
-  stroke: #1b6aa8;
+  stroke: #14a3c7;          /* 青色：与"敌军蓝"区分开 */
   stroke-width: 4.5;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -112,7 +112,7 @@
 
 .river-halo {
   fill: none;
-  stroke: #eef6fd;
+  stroke: #eafcff;
   stroke-width: 10;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -122,7 +122,7 @@
 .river-label {
   font-size: 13px;
   font-weight: 600;
-  fill: #0b4c7e;
+  fill: #0b7d96;
   letter-spacing: .25em;
   font-family: var(--font-title);
   paint-order: stroke;

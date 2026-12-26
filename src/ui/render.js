@@ -135,9 +135,17 @@
       }, g);
       label.textContent = n.name;
 
-      // 原生 tooltip：地名 + 类型 + 历史说明
-      var title = svg('title', {}, g);
-      title.textContent = n.name + '（' + (TYPE_NAME[n.type] || '') + '）\n' + (n.note || '');
+      // 悬停时在屏幕中央弹出"地点事件卡"（替代原生 tooltip）
+      g.setAttribute('aria-label', n.name + '（' + (TYPE_NAME[n.type] || '') + '）');
+      g.addEventListener('mouseenter', function () {
+        if (G.PlaceCard) G.PlaceCard.show(n);
+      });
+      g.addEventListener('mouseleave', function () {
+        if (G.PlaceCard) G.PlaceCard.hide();
+      });
+      g.addEventListener('touchstart', function () {
+        if (G.PlaceCard) G.PlaceCard.flash(n, 2600);
+      }, { passive: true });
 
       if (reachable[n.id]) {
         g.addEventListener('click', function () {
