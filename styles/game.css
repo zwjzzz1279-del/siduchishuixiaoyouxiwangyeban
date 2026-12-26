@@ -54,13 +54,11 @@
   min-height: 380px;
   display: block;
   touch-action: manipulation;
-  /* 卫星底图（图内已带暗角）+ 羊皮纸蒙版：保留旧地图的暖色基调，同时让标注看得清 */
-  background-image:
-    linear-gradient(rgba(243, 236, 222, .60), rgba(236, 224, 204, .60)),
-    url("basemap.jpg");
-  background-size: cover, cover;
-  background-position: center, center;
-  background-repeat: no-repeat, no-repeat;
+  /* 卫星底图直接铺满（图内已带暗角），不再叠加羊皮纸蒙版 */
+  background-image: url("basemap.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 
 .map-legend {
@@ -105,17 +103,32 @@
 
 .river {
   fill: none;
-  stroke: #7fa7c4;
-  stroke-width: 5;
+  stroke: #14a3c7;          /* 青色：与"敌军蓝"区分开 */
+  stroke-width: 4.5;
   stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: .95;
+}
+
+.river-halo {
+  fill: none;
+  stroke: #eafcff;
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-linejoin: round;
   opacity: .55;
 }
 
 .river-label {
-  font-size: 12px;
-  fill: #5d86a3;
-  letter-spacing: .2em;
+  font-size: 13px;
+  font-weight: 600;
+  fill: #0b7d96;
+  letter-spacing: .25em;
   font-family: var(--font-title);
+  paint-order: stroke;
+  stroke: #f7f1e4;
+  stroke-width: 3px;
+  stroke-linejoin: round;
 }
 
 .edge {
