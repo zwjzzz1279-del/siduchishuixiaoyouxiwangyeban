@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="styles/game.css" />
     <link rel="stylesheet" href="styles/battle-report.css" />
     <link rel="stylesheet" href="styles/place-card.css" />
+    <link rel="stylesheet" href="styles/interface.css" />
 </head>
 <body>
 <div class="app">
@@ -35,17 +36,19 @@
 
       <div class="map-canvas">
         <svg id="map" viewBox="0 0 760 520" preserveAspectRatio="xMidYMid meet"
-             role="img" aria-label="四渡赤水行军地图">
+             role="group" aria-label="四渡赤水行军地图">
           <defs>
             <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
               <feGaussianBlur stdDeviation="3" result="b" />
               <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
             </filter>
           </defs>
-          <g id="layer-river"></g>
-          <g id="layer-edge"></g>
-          <g id="layer-node"></g>
-          <g id="layer-unit"></g>
+          <g id="layer-river" aria-hidden="true"></g>
+          <g id="layer-edge" aria-hidden="true"></g>
+          <g id="layer-trail" aria-hidden="true"></g>
+          <g id="layer-fx" aria-hidden="true"></g>
+          <g id="layer-node" role="group" aria-label="地点"></g>
+          <g id="layer-unit" role="group" aria-label="双方部队"></g>
         </svg>
       </div>
 
@@ -54,6 +57,7 @@
         <span class="lg lg-blue">国民党军</span>
         <span class="lg lg-ford">渡口</span>
         <span class="lg lg-move">可移动</span>
+        <span class="lg lg-trail">行军痕迹</span>
         <span class="hint" id="map-hint">点击高亮地点行军</span>
         <span class="credit">底图影像 © Esri, Maxar, Earthstar Geographics</span>
       </div>
