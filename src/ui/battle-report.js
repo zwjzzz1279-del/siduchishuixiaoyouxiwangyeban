@@ -184,6 +184,7 @@
 
   function show(fight, opts) {
     if (!fight || !root.document) return;
+    if (G.PlaceCard) G.PlaceCard.hide();   // 战报优先，收起地点事件卡
     opts = opts || {};
     ensureDom();
     if (!overlay) return;
