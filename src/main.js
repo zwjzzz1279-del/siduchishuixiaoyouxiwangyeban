@@ -54,24 +54,41 @@
     var target = G.MapGraph.getNode(nodeId);
     if (!target) return;
 
-    var before = { crossings: state.crossings, status: state.status };
+    var before = {
+      crossings: state.crossings,
+      status: state.status,
+      node: state.node,
+      battles: (state.battleLog || []).length
+    };
     var res = G.Core.moveTo(nodeId);
 
     if (!res.ok) return;
 
-    // 音效
-    if (res.battle) G.Audio.play('battle');
-    else if (res.crossing) G.Audio.play('cross');
-    else G.Audio.play('move');
+    // 音效（成员 C）：先看有没有打起来，再看是不是渡河，最后才是普通行军
+    if (res.battle) {
+      G.Audio.play('battle');
+    } else if (state.node !== before.node && G.MapGraph.crossingDir(state.prevNode, state.node)) {
+      // 这一步过了河：方向对＝渡河成功，方向不对＝低沉的"渡河失败"
+      G.Audio.play(res.crossing ? 'cross' : 'crossFail');
+    } else if (res.crossing) {
+      G.Audio.play('cross');
+    } else {
+      G.Audio.play('move');
+    }
 
     refresh();
 
-    // 渡河成功时给一个轻提示（不改状态，纯提示）
-    if (res.crossing) {
-      // 日志里已有记录，这里不再弹窗，保持节奏
-    }
+    // 战报弹窗（成员 C）：本回合可能有一场攻坚 + 若干场遭遇战
+    var fresh = (state.battleLog || []).slice(before.battles);
+    var ended = state.status !== before.status && state.status !== 'playing';
 
-    if (state.status !== before.status && state.status !== 'playing') {
+    if (fresh.length) {
+      G.BattleReport.show(fresh[0], {
+        state: state,
+        extra: Math.max(0, fresh.length - 1),
+        onClose: ended ? function () { showResult(state); } : null
+      });
+    } else if (ended) {
       showResult(state);
     }
   }
