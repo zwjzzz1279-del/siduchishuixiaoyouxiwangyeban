@@ -65,9 +65,13 @@ function dotRadius(n) {
 }
 
 function labelRect(n) {
-  const left = n.x + dotRadius(n) + LABEL_OFFSET;
-  const baseline = n.y + 4;
+  const lb = n.label || { dx: LABEL_OFFSET, dy: 4, anchor: 'start' };
+  const x = n.x + dotRadius(n) + lb.dx;
   const width = Array.from(n.name).length * LABEL_FONT; // 中文全角字宽约等于字号
+  const left = lb.anchor === 'end' ? x - width
+    : lb.anchor === 'middle' ? x - width / 2
+      : x;
+  const baseline = n.y + lb.dy;
   return {
     x0: left,
     y0: baseline - LABEL_ASCENT,
