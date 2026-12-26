@@ -50,7 +50,7 @@ node tests/simulate.js
 
 会检查地图数据完整性，并跑 300 局最优路线统计胜率。
 
-### 部署到公网（EdgeOne Pages Drop）
+### 部署到公网（Netlify）
 
 本项目零构建，根目录 `index.html` 就是成品。但要上传的只有运行必需的文件，
 根目录还混着 `.git` / `docs` / `tests` 等无关内容，所以先用脚本打一个干净包：
@@ -70,13 +70,15 @@ dist/
 
 然后：
 
-1. 打开 <https://pages.edgeone.ai/zh/drop>
+1. 登录 <https://app.netlify.com/drop>（**必须先登录**，匿名拖拽部署会被加登录门禁）
 2. 把整个 **`dist` 文件夹**拖进上传区
-3. 可自定义子域名（如 `siduchishui.edgeone.app`），不填则自动生成
-4. 点「部署」，约 10 秒后拿到 HTTPS 网址
+3. 等待几秒，得到 `https://xxx.netlify.app` 网址
+4. 进站点设置，确认访问控制为「公开」，否则外部访问会返回 401
 
-> 免费、无需信用卡。`dist/` 是构建产物，已在 `.gitignore` 里，不入库。
-> 改完代码重新跑一次 `build-dist.ps1` 再拖一遍即可更新。
+> 免费、永久、无需备案。`dist/` 是构建产物，已在 `.gitignore` 里，不入库。
+> 改完代码重新跑一次 `build-dist.ps1`，再把 `dist` 拖到 Netlify 的 Deploys 页面即可更新。
+
+线上地址：<https://heroic-mooncake-510040.netlify.app>
 
 ---
 
@@ -139,18 +141,10 @@ dist/
 > 原则：**每人负责的文件互不重叠**，同时开工也不会在 Git 上打架。
 > 分工不是围墙，跨文件改动请在 PR 里说清楚。
 
-### 5.1 角色总表
+完整的**角色总表（含负责文件与核心任务）**已单独整理成 Word 文档，方便打印和交作业：
+[`docs/六人分工表.docx`](docs/六人分工表.docx)
 
-| # | 角色 | 负责文件 | 核心任务 |
-| --- | --- | --- | --- |
-| 1 | **组长**（管理员） | `index.html`<br>`src/main.js`<br>`src/core/state.js`<br>`src/core/game.js`<br>`src/core/util.js` | 架构、回合循环、敌人 AI、评审合并 PR |
-| 2 | 成员 A · **地图** | `src/data/map.data.js`<br>`src/core/mapgraph.js` | 地点坐标、连线、连通性、寻路 |
-| 3 | 成员 B · **剧情** | `src/data/events.data.js`<br>`src/core/events.js` | 事件卡、触发规则、数值效果 |
-| 4 | 成员 C · **战斗与音效** | `src/core/battle.js`<br>`src/ui/audio.js` | 战斗结算、平衡性、音效 |
-| 5 | 成员 D · **界面** | `src/ui/render.js` | SVG 地图绘制、HUD、交互反馈 |
-| 6 | 成员 E · **视觉与测试** | `styles/main.css`<br>`styles/game.css`<br>`tests/simulate.js` | 配色排版、响应式、自动化自测 |
-
-### 5.2 用大白话说
+### 5.1 用大白话说
 
 | 角色 | 实际在干什么 | 适合谁 |
 | --- | --- | --- |
@@ -161,7 +155,7 @@ dist/
 | 成员 D · 界面 | 地图怎么画、圆点怎么排、点击有没有反馈，要写 SVG 和 DOM | 技术活最重的一岗之一 |
 | 成员 E · 视觉与测试 | 配色字号、手机上看会不会挤；维护 `node tests/simulate.js` 自检 | 审美在线、做事有条理的人 |
 
-### 5.3 第一轮任务
+### 5.2 第一轮任务
 
 | 角色 | 第一轮做什么 |
 | --- | --- |
@@ -172,7 +166,7 @@ dist/
 | 成员 D | 地图加"行军痕迹"、战斗震动反馈、手机端适配 |
 | 成员 E | 统一配色字号、给地图加旧纸纹理、扩充自测用例 |
 
-### 5.4 为什么这样分
+### 5.3 为什么这样分
 
 - **真正需要写逻辑的只有 C 和 D**，A 和 B 是改数据、E 是调样式和加测试。
   如果强行六个人平均分核心代码，会出现三个人改同一个文件、PR 天天冲突。
