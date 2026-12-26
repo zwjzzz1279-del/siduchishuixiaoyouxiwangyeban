@@ -93,7 +93,8 @@
     }
   }
 
-  function showResult(state) {
+function showResult(state) {
+  if (G.PlaceCard) G.PlaceCard.hide();
     var win = state.status === 'win';
     var title = win ? '胜利：四渡赤水' : '行军失败';
 
