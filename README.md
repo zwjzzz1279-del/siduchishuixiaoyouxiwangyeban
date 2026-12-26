@@ -46,9 +46,11 @@ python -m http.server 8000
 
 ```powershell
 node tests/simulate.js
+node tests/mapgraph.test.js
+node tests/map-layout.test.js
 ```
 
-会检查地图数据完整性，并跑 300 局最优路线统计胜率。
+`simulate.js` 检查整体数据完整性并跑 300 局最优路线统计胜率；`mapgraph.test.js` 校验连通性、最短路 `shortestPath`、可达集 `reachableFrom`、`distance` / `stepToward`、渡河方向与异常连线容错（25 项）；`map-layout.test.js` 校验 20 个点的标签防遮挡与字段完整性（8 项）。地图组第二轮改动见 [`docs/地图组-第二轮报告.md`](docs/地图组-第二轮报告.md)。
 
 ### 部署到公网（Netlify）
 
