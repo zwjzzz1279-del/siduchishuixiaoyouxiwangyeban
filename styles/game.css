@@ -105,17 +105,32 @@
 
 .river {
   fill: none;
-  stroke: #7fa7c4;
-  stroke-width: 5;
+  stroke: #1b6aa8;
+  stroke-width: 4.5;
   stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: .95;
+}
+
+.river-halo {
+  fill: none;
+  stroke: #eef6fd;
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-linejoin: round;
   opacity: .55;
 }
 
 .river-label {
-  font-size: 12px;
-  fill: #5d86a3;
-  letter-spacing: .2em;
+  font-size: 13px;
+  font-weight: 600;
+  fill: #0b4c7e;
+  letter-spacing: .25em;
   font-family: var(--font-title);
+  paint-order: stroke;
+  stroke: #f7f1e4;
+  stroke-width: 3px;
+  stroke-linejoin: round;
 }
 
 .edge {

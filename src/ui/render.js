@@ -60,7 +60,10 @@
     clear(layer);
     var rivers = (G.Data && G.Data.rivers) || [];
     rivers.forEach(function (r) {
-      svg('path', { d: smoothPath(r.points), 'class': 'river' }, layer);
+      var d = smoothPath(r.points);
+      // 底下一层浅色描边当"光晕"，上面一层实色蓝，卫星图上也能一眼看出来
+      svg('path', { d: d, 'class': 'river-halo' }, layer);
+      svg('path', { d: d, 'class': 'river' }, layer);
       if (r.labelAt) {
         var t = svg('text', {
           x: r.labelAt.x,
