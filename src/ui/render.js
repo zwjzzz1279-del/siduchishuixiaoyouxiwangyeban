@@ -122,9 +122,12 @@
         }, g);
       }
 
+      // 标签位置由数据决定（label.dx/dy/anchor），保证真实经纬度下也不互相压字
+      var lb = n.label || { dx: 5, dy: 4, anchor: 'start' };
       var label = svg('text', {
-        x: n.x + r + 5,
-        y: n.y + 4,
+        x: n.x + r + lb.dx,
+        y: n.y + lb.dy,
+        'text-anchor': lb.anchor,
         'class': 'node-label'
       }, g);
       label.textContent = n.name;
