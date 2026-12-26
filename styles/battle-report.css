@@ -1,0 +1,322 @@
+/* ===========================================================
+   battle-report.css —— 战报弹窗样式
+   负责人：成员 C（战斗与音效）
+   依赖：main.css 里的 CSS 变量（纸色、朱红、墨色）
+   说明：单独一份文件，不改 E 的 game.css；弹窗层级高于结局弹窗
+   =========================================================== */
+
+.br-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(10, 8, 6, .72);
+  animation: br-fade .16s ease-out;
+}
+
+.br-overlay[hidden] { display: none; }
+
+.br-card {
+  position: relative;
+  width: min(520px, 100%);
+  max-height: 86vh;
+  overflow: auto;
+  padding: 26px 28px 16px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .35), rgba(0, 0, 0, .04)),
+    var(--paper);
+  color: var(--ink);
+  border-radius: var(--radius);
+  border: 1px solid #c9b696;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, .55);
+  animation: br-rise .22s cubic-bezier(.2, .9, .3, 1);
+}
+
+/* 左侧竖条：攻坚红、遭遇蓝 */
+.br-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  border-radius: var(--radius) 0 0 var(--radius);
+  background: var(--red);
+}
+.br-card.br-mode-defend::before { background: var(--blue); }
+
+/* ---------------- 印章 ---------------- */
+
+.br-seal {
+  position: absolute;
+  top: 14px;
+  right: 18px;
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-title);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  line-height: 1.05;
+  text-align: center;
+  color: #a52c22;
+  border: 3px solid #a52c22;
+  border-radius: 6px;
+  transform: rotate(-13deg);
+  opacity: .85;
+  mix-blend-mode: multiply;
+  animation: br-stamp .34s cubic-bezier(.2, 1.4, .4, 1) .12s both;
+}
+
+.br-card[data-tone="warn"] .br-seal {
+  color: #8a6a12;
+  border-color: #8a6a12;
+}
+.br-card[data-tone="lose"] .br-seal {
+  color: #4a5a68;
+  border-color: #4a5a68;
+}
+
+/* ---------------- 头部 ---------------- */
+
+.br-head { padding-right: 72px; }
+
+.br-head h2 {
+  font-family: var(--font-title);
+  font-size: 24px;
+  letter-spacing: .35em;
+  color: var(--ink);
+  margin: 0 0 4px;
+}
+
+.br-meta {
+  margin: 0;
+  font-size: 12px;
+  color: #7a6a57;
+  letter-spacing: .05em;
+}
+
+/* ---------------- 结论条 ---------------- */
+
+.br-verdict {
+  margin: 16px 0 14px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-family: var(--font-title);
+  font-size: 17px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  border-left: 3px solid currentColor;
+}
+
+.br-tone-win  { color: #8d2a22; background: rgba(176, 52, 42, .10); }
+.br-tone-warn { color: #7d5f0e; background: rgba(201, 162, 39, .16); }
+.br-tone-lose { color: #3d4c59; background: rgba(47, 95, 138, .12); }
+
+.br-verdict-sub {
+  font-family: var(--font);
+  font-size: 12px;
+  opacity: .78;
+}
+
+/* ---------------- 对阵 ---------------- */
+
+.br-duel {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: rgba(0, 0, 0, .045);
+  border-radius: 6px;
+  margin-bottom: 12px;
+}
+
+.br-side { display: flex; flex-direction: column; gap: 2px; }
+.br-side-enemy { text-align: right; }
+
+.br-side-name { font-size: 13px; font-weight: 600; color: var(--ink); }
+.br-side-troops {
+  font-size: 12px;
+  color: #6b5d4d;
+  font-variant-numeric: tabular-nums;
+}
+
+.br-vs {
+  font-family: var(--font-title);
+  font-size: 12px;
+  color: #8a7a66;
+  letter-spacing: .1em;
+}
+
+/* ---------------- 战力对比 ---------------- */
+
+.br-powers { display: grid; gap: 7px; margin-bottom: 12px; }
+
+.br-power {
+  display: grid;
+  grid-template-columns: 62px 1fr 62px;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #6b5d4d;
+}
+
+.br-power-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.br-track {
+  height: 8px;
+  background: rgba(0, 0, 0, .12);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.br-track i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  animation: br-grow .5s ease-out;
+}
+
+.br-power-red  .br-track i { background: linear-gradient(90deg, #8d2a22, var(--red-light)); }
+.br-power-blue .br-track i { background: linear-gradient(90deg, #24486a, var(--blue-light)); }
+
+/* ---------------- 地形 ---------------- */
+
+.br-terrain {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px dashed #b6a48a;
+  font-size: 12.5px;
+  color: #6b5d4d;
+  margin-bottom: 12px;
+}
+
+.br-terrain-on {
+  border-style: solid;
+  border-color: rgba(201, 162, 39, .75);
+  background: rgba(201, 162, 39, .12);
+  color: #6f5410;
+}
+
+.br-tag {
+  flex: none;
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: #6b5d4d;
+  color: #f0e6d3;
+  letter-spacing: .08em;
+}
+
+.br-terrain-on .br-tag { background: #a3801a; }
+
+/* ---------------- 数字格 ---------------- */
+
+.br-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.br-cell {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 8px 10px;
+  background: rgba(0, 0, 0, .04);
+  border-radius: 6px;
+  font-size: 12.5px;
+  color: #6b5d4d;
+}
+
+.br-cell-num {
+  font-family: var(--font-title);
+  font-size: 15px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.br-cell-num.bad  { color: #a52c22; }
+.br-cell-num.good { color: #2f6b4a; }
+
+/* ---------------- 文字 ---------------- */
+
+.br-text {
+  margin: 0 0 8px;
+  font-size: 13.5px;
+  line-height: 1.85;
+  color: #3c3228;
+}
+
+.br-detail {
+  margin: 0 0 8px;
+  padding-left: 18px;
+  font-size: 12.5px;
+  line-height: 1.9;
+  color: #6b5d4d;
+}
+
+.br-extra {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: #8a5a2b;
+  font-style: italic;
+}
+
+/* ---------------- 底部 ---------------- */
+
+.br-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed #c3b195;
+}
+
+.br-hint { font-size: 11px; color: #9a8a75; }
+
+/* ---------------- 动画 ---------------- */
+
+@keyframes br-fade { from { opacity: 0; } to { opacity: 1; } }
+
+@keyframes br-rise {
+  from { opacity: 0; transform: translateY(14px) scale(.97); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes br-stamp {
+  from { opacity: 0; transform: rotate(-13deg) scale(1.9); }
+  to   { opacity: .85; transform: rotate(-13deg) scale(1); }
+}
+
+@keyframes br-grow { from { transform: scaleX(.2); transform-origin: left; } }
+
+/* 窄屏 */
+@media (max-width: 560px) {
+  .br-card { padding: 22px 18px 14px; }
+  .br-head h2 { font-size: 20px; }
+  .br-grid { grid-template-columns: 1fr; }
+  .br-power { grid-template-columns: 52px 1fr 56px; }
+  .br-detail { font-size: 12px; }
+}
+
+/* 尊重"减少动画"偏好 */
+@media (prefers-reduced-motion: reduce) {
+  .br-overlay, .br-card, .br-seal, .br-track i { animation: none; }
+}
